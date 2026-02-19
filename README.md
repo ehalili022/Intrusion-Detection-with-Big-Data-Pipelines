@@ -1,6 +1,6 @@
 # Log ingestion + anomaly detection (DB optimized)
 
-Local demo project: ingest JSON log events into Postgres, deduplicate by hash, run a failed-login burst detection query, and show index usage via EXPLAIN ANALYZE. Not for production.
+Local demo project: ingest JSON log events into Postgres, deduplicate by hash, run a failed-login burst detection query, and show index usage via EXPLAIN ANALYZE.
 
 ## Architecture
 
