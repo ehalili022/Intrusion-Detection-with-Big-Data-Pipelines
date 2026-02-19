@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log ingestion + anomaly demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1rem 2rem; background: #f8f9fa; }
+    h1 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    section { margin-bottom: 1.5rem; }
+    table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    th, td { padding: 0.4rem 0.6rem; text-align: left; border-bottom: 1px solid #eee; font-size: 0.85rem; }
+    th { background: #e9ecef; font-weight: 600; }
+    .actions { margin-bottom: 1rem; }
+    .actions button, .actions a { margin-right: 0.5rem; padding: 0.4rem 0.8rem; cursor: pointer; text-decoration: none; color: #000; border: 1px solid #ccc; background: #fff; border-radius: 4px; font-size: 0.9rem; }
+    .actions button:hover, .actions a:hover { background: #e9ecef; }
+    .meta { color: #666; font-size: 0.8rem; margin-bottom: 1rem; }
+    .refresh { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <h1>Log ingestion + anomaly detection (demo)</h1>
+  <p class="meta">Recent events and anomalies. Use the generator script to produce traffic, then Run detection to find failed-login bursts.</p>
+
+  <section class="actions">
+    <button type="button" onclick="runDetect()">Run detection</button>
+    <a href="/dashboard">Refresh</a>
+    <span class="refresh">Auto-refresh: <span id="countdown">30</span>s</span>
+  </section>
+
+  <section>
+    <h2>Recent anomalies (latest 50)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>id</th>
+          <th>ts_start</th>
+          <th>ts_end</th>
+          <th>type</th>
+          <th>subject</th>
+          <th>metric</th>
+          <th>created_at</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in anomalies %}
+        <tr>
+          <td>{{ a.id }}</td>
+          <td>{{ a.ts_start }}</td>
+          <td>{{ a.ts_end }}</td>
+          <td>{{ a.anomaly_type }}</td>
+          <td>{{ a.subject }}</td>
+          <td>{{ a.metric_value }}</td>
+          <td>{{ a.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No anomalies yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Recent events (latest 50)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>id</th>
+          <th>ts</th>
+          <th>source</th>
+          <th>ip</th>
+          <th>action</th>
+          <th>endpoint</th>
+          <th>status</th>
+          <th>inserted_at</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td>{{ e.id }}</td>
+          <td>{{ e.ts }}</td>
+          <td>{{ e.source }}</td>
+          <td>{{ e.ip }}</td>
+          <td>{{ e.action }}</td>
+          <td>{{ e.endpoint }}</td>
+          <td>{{ e.status_code }}</td>
+          <td>{{ e.inserted_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8">No events yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <script>
+    function runDetect() {
+      fetch('/detect?minutes=10&threshold=20', { method: 'POST' })
+        .then(r => r.json())
+        .then(() => { document.getElementById('countdown').textContent = '0'; window.location.href = '/dashboard'; })
+        .catch(e => alert('Error: ' + e));
+    }
+    var sec = 30;
+    var t = setInterval(function() {
+      sec--;
+      document.getElementById('countdown').textContent = sec;
+      if (sec <= 0) { clearInterval(t); window.location.reload(); }
+    }, 1000);
+  </script>
+</body>
+</html>
