@@ -119,7 +119,7 @@ def _failed_login_condition_sql() -> str:
         OR action = 'auth_fail'
     )"""
 
-
+# Updated this function
 @app.post("/detect")
 def detect(
     minutes: int = Query(10, ge=1, le=60),
